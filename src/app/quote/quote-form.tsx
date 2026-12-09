@@ -31,7 +31,7 @@ export function QuoteForm() {
   const [qty, setQty] = useState("12");
   const [pin, setPin] = useState<[number, number]>(MAP_CENTER);
   const [formats, setFormats] = useState<string[]>(["PDF", "DWG", "KMZ"]);
-  const [status, setStatus] = useState<"idle" | "sending" | { id: string } | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | { id: string; trackUrl: string } | { error: string }>("idle");
 
   const units = unitsFor(service);
   const q = quote(service, Number(qty), unit);
@@ -52,33 +52,39 @@ export function QuoteForm() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           ...data,
-          service: service.name,
+          serviceId: service.id,
           quantity: Number(qty),
           unit,
           formats,
           lat: pin[0],
           lng: pin[1],
-          estimate: Math.round(q.total),
         }),
       });
-      if (!res.ok) throw new Error();
-      setStatus(await res.json());
-    } catch {
-      setStatus("error");
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error);
+      setStatus(body);
+    } catch (err) {
+      setStatus({ error: err instanceof Error && err.message ? err.message : "Couldn't send. Please call us instead." });
     }
   }
 
-  if (typeof status === "object") {
+  if (typeof status === "object" && "id" in status) {
+    const link = typeof window === "undefined" ? status.trackUrl : new URL(status.trackUrl, window.location.href).href;
     return (
       <div className="mt-8 max-w-xl rounded-xl border border-line bg-white p-8">
         <p className="font-mono text-xs font-semibold text-gold-ink">ENQUIRY {status.id}</p>
         <h2 className="mt-2 font-display text-2xl font-bold text-navy">Thank you, we&apos;ve got your enquiry.</h2>
         <p className="mt-3 text-muted">
-          We&apos;ll confirm the final quote after a site check, usually within [x] working days. You can follow progress in your
-          client portal.
+          We&apos;ll confirm the final quote after a site check, usually within [x] working days.
         </p>
-        <Link href="/projects" className="mt-6 inline-block rounded-lg bg-teal px-5 py-3 font-semibold text-white hover:bg-teal-700">
-          Go to my projects
+        <p className="mt-4 text-sm font-semibold text-navy">Your private tracking link. Save it to follow progress:</p>
+        <p className="mt-1 break-all rounded-lg bg-paper p-3 font-mono text-xs">{link}</p>
+        <p className="mt-2 text-sm text-muted">
+          You can also find your project any time from <Link href="/projects">My projects</Link> with your reference{" "}
+          <strong>{status.id}</strong> and phone number.
+        </p>
+        <Link href={status.trackUrl} className="mt-6 inline-block rounded-lg bg-teal px-5 py-3 font-semibold text-white hover:bg-teal-700">
+          Track my project
         </Link>
       </div>
     );
@@ -261,7 +267,11 @@ export function QuoteForm() {
         >
           {status === "sending" ? "Sending…" : "Submit enquiry"}
         </button>
-        {status === "error" && <p className="mt-2 text-sm text-[#FCA5A5]">Couldn&apos;t send. Please call us instead.</p>}
+        {typeof status === "object" && "error" in status && (
+          <p role="alert" className="mt-2 text-sm text-[#FCA5A5]">
+            {status.error}
+          </p>
+        )}
         <p className="mt-3 text-center text-sm text-mist">or call {CONTACT.phone}</p>
       </aside>
     </form>

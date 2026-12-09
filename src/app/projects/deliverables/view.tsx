@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { LayerMap } from "@/components/maps";
-import { DELIVERABLE_FILES, DEMO_PROJECT, LAYERS, type LayerId } from "@/lib/data";
+import { DELIVERABLE_FILES, LAYERS, type LayerId } from "@/lib/data";
 
 export function DeliverablesView() {
   const [visible, setVisible] = useState<Record<LayerId, boolean>>({
@@ -20,9 +20,13 @@ export function DeliverablesView() {
         ← Project
       </Link>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-3xl font-extrabold text-navy">Deliverables · {DEMO_PROJECT.site}</h1>
+        <h1 className="font-display text-3xl font-extrabold text-navy">Sample deliverables</h1>
         <span className="rounded-full bg-teal-50 px-4 py-2 text-sm font-semibold text-teal">QC passed · v2</span>
       </div>
+      <p className="mt-2 max-w-2xl text-muted">
+        An example of what you receive at the end of a survey: map layers to explore and files in PDF, DWG, KMZ, SHP and CSV. Your own
+        files appear with your project once it is delivered.
+      </p>
 
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_280px]">
         <div className="relative z-0 h-[460px] overflow-hidden rounded-xl border border-line">

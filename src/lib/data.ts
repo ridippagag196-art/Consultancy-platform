@@ -3,7 +3,7 @@
  *
  * Everything in [BRACKETS] is a placeholder that the owner still has to fill in.
  * Rates below are PLACEHOLDER numbers so the live quote can calculate; replace
- * them with real rates (or move them to Postgres, see db/schema.sql).
+ * them with real rates.
  */
 
 export type Unit = "acres" | "hectares" | "km";
